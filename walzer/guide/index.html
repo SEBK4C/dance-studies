@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Walzer · Part reader</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Noto Serif";src:url(assets/NotoSerif-Medium.ttf)}
+@font-face{font-family:"Noto Sans Mono";src:url(assets/NotoSansMono-Regular.ttf)}
+@font-face{font-family:"Noto Sans";src:url(assets/NotoSans-Regular.ttf)}
+*{box-sizing:border-box}body{margin:0;color:#fffbef;background:#123032;font-family:"Noto Sans",sans-serif}
+#root{width:1920px;height:1080px;position:relative;overflow:hidden}
+header,footer{position:absolute;left:54px;color:#a6e2d6;font-size:28px}
+header{top:64px;font-weight:bold;letter-spacing:3px}
+footer{bottom:62px;line-height:1.55}
+section{position:absolute;inset:0;width:1920px;height:1080px}
+article{position:absolute;top:355px;left:54px;width:345px}
+b{font:500 28px "Noto Sans Mono",monospace;color:#ffc268}
+h1{font:500 64px/1.16 "Noto Serif",serif;margin:28px 0 33px;letter-spacing:-2px}
+p{font-size:29px;line-height:1.49;margin:0}
+.photo{position:absolute;left:428px;top:40px;width:1430px;height:1000px;background:white center/contain no-repeat;border-radius:16px}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="20">
+<audio id="metre" class="clip" src="assets/pulse.wav" data-track-index="2" data-start="0" data-duration="20" data-volume="0.5"></audio>
+<header>WALZER</header>
+<section class="clip" id="start" data-track-index="1" data-start="0" data-duration="5"><article><b>01 / CAST</b><h1>Two coils</h1><p>Choose any of the forty dancers on the floor.</p></article><div class="photo" style="background-image:url(assets/start.png)" role="img" aria-label="The opening positions"></div></section>
+<section class="clip" id="part" data-track-index="1" data-start="5" data-duration="5"><article><b>02 / SHEET 2</b><h1>Follow E2</h1><p>Read the second staff. Select the scan to see the full sheet.</p></article><div class="photo" style="background-image:url(assets/part.png)" role="img" aria-label="E2 and the second staff"></div></section>
+<section class="clip" id="wheel" data-track-index="1" data-start="10" data-duration="5"><article><b>03 / SHEET 6</b><h1>Eight rays</h1><p>Trace E2 through the turn. Choose Béla to hear the waltz.</p></article><div class="photo" style="background-image:url(assets/wheel.png)" role="img" aria-label="E2 in the wheel"></div></section>
+<section class="clip" id="fork" data-track-index="1" data-start="15" data-duration="5"><article><b>04 / SHEET 9</b><h1>Find A4</h1><p>Check the proposed junction against the final diagram. Save the part as CSV.</p></article><div class="photo" style="background-image:url(assets/fork.png)" role="img" aria-label="A4 and the four forks"></div></section>
+<footer>Knust  /  Vogel<br>Rehearsal edition</footer>
+</div>
+<script>
+window.__timelines={};
+const tl=gsap.timeline({paused:true});
+['start','part','wheel','fork'].forEach((id,i)=>{
+ const t=i*5;
+ tl.from('#'+id+' article',{x:-12,autoAlpha:0,duration:.32,ease:'power2.out'},t)
+   .fromTo('#'+id+' .photo',{scale:.973,autoAlpha:0},{scale:1,autoAlpha:1,duration:.32,ease:'power2.out'},t)
+   .to('#'+id+' .photo',{scale:1.014,duration:4.68,ease:'none'},t+.32);
+ if(i<3)tl.to('#'+id,{autoAlpha:0,duration:.13},t+4.87)
+});
+window.__timelines.main=tl;
+</script></body></html>

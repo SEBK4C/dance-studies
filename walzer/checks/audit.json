@@ -1,0 +1,12 @@
+{
+  "people": 40,
+  "sheets": 9,
+  "cues": 39,
+  "assignments": 1560,
+  "frames": 8100,
+  "seconds": 337.5,
+  "min_root_distance_m": 1.199,
+  "max_root_speed_m_s": 1.994,
+  "max_yaw_degrees_s": 261.9,
+  "max_acceleration_m_s2": 3.7
+}

@@ -1,0 +1,13 @@
+{'codec_name': 'h264', 'width': 1280, 'height': 720, 'pix_fmt': 'yuv420p', 'r_frame_rate': '30/1', 'duration': '11.000000', 'nb_frames': '330'}
+frame 45 left knee 4.77 spine from vertical 90.0 facing 0.0
+frame 80 left knee 1.15 spine from vertical 80.7 facing 90.0
+frame 105 left knee 89.07 spine from vertical 79.97 facing 89.75
+frame 125 left knee 90.0 spine from vertical 31.85 facing 81.47
+frame 151 left knee 76.79 spine from vertical 14.27 facing 0.02
+frame 165 left knee 45.57 spine from vertical 0.0 facing 0.0
+frame 240 left knee 4.77 spine from vertical 61.79 facing 0.0
+frame 285 left knee 4.77 spine from vertical 90.0 facing 0.0
+max playhead error in decoded pixels 0.12452656368623138
+max arm length error (m) 2.7755575615628914e-16 max palm clearance, M8 (m) 6.573092923396057e-05
+screen bounds [135.85370399  73.16820587] [845.98777522 577.54028104]
+largest step (m) 0.09161762796550543

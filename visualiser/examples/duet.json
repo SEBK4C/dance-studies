@@ -1,0 +1,7 @@
+{
+  "title": "Call and response",
+  "cast": [
+    { "name": "Mei", "model": "mei", "x": -1.02, "facing": 16, "score": "study.score" },
+    { "name": "Kai", "model": "kai", "x": 1.02, "facing": -16, "score": "answer.score" }
+  ]
+}

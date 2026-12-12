@@ -1,0 +1,8 @@
+# One staff, centre x=120, 23 units per beat
+Stav 1 96 0 1 1 92 M
+Stav 2 120 0 1 1 92 M
+Stav 3 144 0 1 1 92 M
+Dirn 8 61 0 1 10 46 M
+Dirn 3 169 0 1 10 46 M
+Dirn 11 61 46 1 10 46 L
+Dirn 11 169 46 1 10 46 L

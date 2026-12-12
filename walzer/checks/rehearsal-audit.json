@@ -1,0 +1,20 @@
+{
+  "frames": 8100,
+  "people": 40,
+  "poses": 324000,
+  "lowest_pelvis_m": 0.6570000052452087,
+  "min_own_ankle_spacing_m": 0.09427491575479507,
+  "min_own_knee_spacing_m": 0.1407647430896759,
+  "min_own_ball_spacing_m": 0.06352904438972473,
+  "max_forefoot_height_error_m": 0.0,
+  "max_segment_error_m": 7.748603820800781e-07,
+  "max_support_drift_per_frame_m": 1.0662403155947686e-06,
+  "max_hold_drift_per_frame_m": 1.0662403155947686e-06,
+  "max_forefoot_speed_m_s": 5.886240482330322,
+  "max_hand_speed_m_s": 5.997898101806641,
+  "close_arm_pair_frames": 867,
+  "close_intervals": 423,
+  "closest_root_m": 1.1985,
+  "fastest_root_m_s": 1.9938,
+  "closest_edge_px": 34.81
+}

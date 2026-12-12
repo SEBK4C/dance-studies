@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=720, initial-scale=1.0" />
+<title>Labanotation Floor-Work Phrase — Measures (7)–(8)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background: #0d121b;
+    color: #eef2f7;
+    font-family: 'Inter', 'DejaVu Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: flex;
+    width: 1280px;
+    height: 720px;
+  }
+
+  /* Left 3D Stage */
+  .stage-wrap {
+    position: relative;
+    width: 900px;
+    height: 720px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 42%, #1e2736 0%, #111722 72%, #0b0f17 100%);
+  }
+
+  #gl-canvas {
+    display: block;
+    width: 900px;
+    height: 720px;
+  }
+
+  /* Top-left Beat & Phase HUD */
+  .hud-top-left {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .title-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #94a3b8;
+  }
+
+  .phase-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(13, 18, 27, 0.80);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 9px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .phase-label {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+    min-width: 182px;
+  }
+
+  .phase-label .accent {
+    color: #f59e0b;
+  }
+
+  .beat-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .beat-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .beat-dot.past {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .beat-dot.active {
+    border-color: #f59e0b;
+    color: #0b0f17;
+    background: #f59e0b;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+  }
+
+  /* Top-right Cross of Axes & Legend */
+  .hud-top-right {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .axes-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(13, 18, 27, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px;
+    padding: 8px 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .axes-badge.body-cross {
+    border-color: rgba(56, 189, 248, 0.50);
+  }
+
+  .axes-badge.standard-cross {
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  .axes-glyph {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .axes-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .axes-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #f1f5f9;
+    letter-spacing: 0.02em;
+  }
+
+  .axes-sub {
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  .lr-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(13, 18, 27, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .lr-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .swatch.left { background: #14b8a6; box-shadow: 0 0 6px rgba(20, 184, 166, 0.7); }
+  .swatch.right { background: #f97316; box-shadow: 0 0 6px rgba(249, 115, 22, 0.7); }
+  .swatch.back { background: #475569; border: 1px solid #94a3b8; }
+
+  /* Bottom caption bar */
+  .hud-bottom {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(13, 18, 27, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px;
+    padding: 10px 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    pointer-events: none;
+  }
+
+  .caption-text {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #f8fafc;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .time-readout {
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Right Score Panel */
+  .score-panel {
+    width: 380px;
+    height: 720px;
+    background: #0d121b;
+    border-left: 1px solid #263144;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 10px 14px;
+  }
+
+  .score-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    height: 22px;
+  }
+
+  .score-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: #cbd5e1;
+    text-transform: uppercase;
+  }
+
+  .score-dir {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #f59e0b;
+    letter-spacing: 0.06em;
+  }
+
+  /* Exact 1077:2000 aspect ratio: 348.95 x 648 px */
+  .score-frame {
+    position: relative;
+    width: 349px;
+    height: 648px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    background: #d8d8d5;
+  }
+
+  #score-img {
+    display: block;
+    width: 349px;
+    height: 648px;
+    object-fit: fill;
+    filter: contrast(1.06) brightness(1.02);
+  }
+
+  /* Playhead overlays */
+  .playhead-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 24px;
+    transform: translateY(-50%);
+    background: linear-gradient(
+      to bottom,
+      rgba(245, 158, 11, 0.02) 0%,
+      rgba(245, 158, 11, 0.24) 50%,
+      rgba(245, 158, 11, 0.02) 100%
+    );
+    pointer-events: none;
+  }
+
+  .playhead-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    transform: translateY(-50%);
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.95), 0 0 2px #fff;
+    pointer-events: none;
+  }
+
+  .playhead-pointer {
+    position: absolute;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform: translateY(-50%);
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid #f59e0b;
+    filter: drop-shadow(0 0 3px rgba(0,0,0,0.65));
+    pointer-events: none;
+  }
+
+  .playhead-pill {
+    position: absolute;
+    right: 5px;
+    transform: translateY(-50%);
+    background: rgba(13, 18, 27, 0.90);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.7);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .score-footer {
+    width: 100%;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: #64748b;
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="stage-wrap">
+    <canvas id="gl-canvas" width="900" height="720"></canvas>
+
+    <div class="hud-top-left">
+      <div class="title-tag">Labanotation Floor-Work · Measures (7)–(8)</div>
+      <div class="phase-card">
+        <div class="phase-label" id="phase-label">PREPARATORY POSE</div>
+        <div class="beat-dots" id="beat-dots">
+          <div class="beat-dot" data-beat="1">1</div>
+          <div class="beat-dot" data-beat="2">2</div>
+          <div class="beat-dot" data-beat="3">3</div>
+          <div class="beat-dot" data-beat="4">4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="axes-badge standard-cross" id="axes-badge">
+        <svg class="axes-glyph" id="axes-glyph" viewBox="0 0 32 32"></svg>
+        <div class="axes-text">
+          <div class="axes-title" id="axes-title">Standard Cross</div>
+          <div class="axes-sub" id="axes-sub">Gravity-based (High = Up)</div>
+        </div>
+      </div>
+      <div class="lr-legend">
+        <span class="lr-item"><span class="swatch left"></span>Left</span>
+        <span class="lr-item"><span class="swatch right"></span>Right</span>
+        <span class="lr-item"><span class="swatch back"></span>Back</span>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="caption-text" id="caption-text">Supine on back · legs straight toward Front · arms wide overhead V</div>
+      <div class="time-readout" id="time-readout">0.00 s</div>
+    </div>
+  </div>
+
+  <div class="score-panel">
+    <div class="score-header">
+      <span class="score-title">Labanotation Score</span>
+      <span class="score-dir">READ BOTTOM → TOP ↑</span>
+    </div>
+    <div class="score-frame">
+      <img id="score-img" src="../score.jpg" alt="Labanotation Score Measures 7-8" />
+      <div class="playhead-band" id="playhead-band"></div>
+      <div class="playhead-line" id="playhead-line"></div>
+      <div class="playhead-pointer" id="playhead-pointer"></div>
+      <div class="playhead-pill" id="playhead-pill">PREP</div>
+    </div>
+    <div class="score-footer">
+      <span>4/4 · 1.0 s / beat</span>
+      <span>Dual-numbered (7)/1 – (8)/2</span>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+
+// ============================================================================
+// 1. MATH & EASING HELPERS
+// ============================================================================
+const DEG = Math.PI / 180;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const smootherstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+const easeInOutSine = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return 0.5 - 0.5 * Math.cos(Math.PI * t);
+};
+
+// Piece-wise Catmull-Rom / cubic-eased keyframe sampler for scalar or 3D vectors
+function sampleScalar(keys, b) {
+  if (b <= keys[0][0]) return keys[0][1];
+  const last = keys[keys.length - 1];
+  if (b >= last[0]) return last[1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [b0, v0, ease0] = keys[i];
+    const [b1, v1] = keys[i + 1];
+    if (b >= b0 && b <= b1) {
+      const u = (b - b0) / (b1 - b0);
+      const s = ease0 === 'linear' ? u : (ease0 === 'smoother' ? u * u * u * (u * (u * 6 - 15) + 10) : u * u * (3 - 2 * u));
+      return lerp(v0, v1, s);
+    }
+  }
+  return last[1];
+}
+
+function sampleVec3(keys, b, out = new THREE.Vector3()) {
+  if (b <= keys[0][0]) return out.set(keys[0][1], keys[0][2], keys[0][3]);
+  const last = keys[keys.length - 1];
+  if (b >= last[0]) return out.set(last[1], last[2], last[3]);
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k0 = keys[i];
+    const k1 = keys[i + 1];
+    if (b >= k0[0] && b <= k1[0]) {
+      const u = (b - k0[0]) / (k1[0] - k0[0]);
+      const mode = k0[4] || 'smooth';
+      const s = mode === 'linear' ? u : (mode === 'sine' ? 0.5 - 0.5 * Math.cos(Math.PI * u) : u * u * (3 - 2 * u));
+      return out.set(
+        lerp(k0[1], k1[1], s),
+        lerp(k0[2], k1[2], s),
+        lerp(k0[3], k1[3], s)
+      );
+    }
+  }
+  return out.set(last[1], last[2], last[3]);
+}
+
+// ============================================================================
+// 2. THREE.JS RENDERER, CAMERA & STUDIO ENVIRONMENT
+// ============================================================================
+const canvas = document.getElementById('gl-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false,
+  preserveDrawingBuffer: true
+});
+renderer.setSize(900, 720, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x131924);
+scene.fog = new THREE.Fog(0x131924, 7.5, 16.5);
+
+// Elevated front-left 3/4 camera (+X, +Y, +Z) framed so dancer + all 4 compass labels fit cleanly
+const camera = new THREE.PerspectiveCamera(34, 900 / 720, 0.1, 40);
+camera.position.set(2.92, 2.24, 2.52);
+camera.lookAt(0.02, 0.28, -0.06);
+
+// Studio Lighting
+const hemiLight = new THREE.HemisphereLight(0xf1f5ff, 0x6b655c, 0.85);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff7eb, 1.85);
+keyLight.position.set(3.2, 5.8, 2.6);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.width = 2048;
+keyLight.shadow.mapSize.height = 2048;
+keyLight.shadow.camera.near = 1.0;
+keyLight.shadow.camera.far = 14.0;
+const sc = 2.3;
+keyLight.shadow.camera.left = -sc;
+keyLight.shadow.camera.right = sc;
+keyLight.shadow.camera.top = sc;
+keyLight.shadow.camera.bottom = -sc;
+keyLight.shadow.bias = -0.0005;
+keyLight.shadow.normalBias = 0.018;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xcfe0ff, 0.65);
+fillLight.position.set(-3.2, 2.8, 2.2);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffe4c4, 0.72);
+rimLight.position.set(-1.6, 3.6, -3.6);
+scene.add(rimLight);
+
+// Procedural Dance Studio Floor Texture (2048x2048, crisp marley/birch grid + compass)
+function createStudioFloorTexture() {
+  const S = 2048;
+  const c = document.createElement('canvas');
+  c.width = S;
+  c.height = S;
+  const ctx = c.getContext('2d');
+
+  // Warm matte studio marley / light wood base
+  const grad = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.04, S * 0.5, S * 0.5, S * 0.62);
+  grad.addColorStop(0, '#cfc9be');
+  grad.addColorStop(0.55, '#beb7aa');
+  grad.addColorStop(1, '#858077');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, S, S);
+
+  // Subtle floorboard planks running along Z (vertical on canvas)
+  const plankCount = 48;
+  const plankW = S / plankCount;
+  for (let i = 0; i < plankCount; i++) {
+    const shade = ((i * 37) % 7 - 3) * 1.8;
+    ctx.fillStyle = shade > 0
+      ? `rgba(255,250,242,${(shade * 0.012).toFixed(3)})`
+      : `rgba(30,28,24,${(-shade * 0.012).toFixed(3)})`;
+    ctx.fillRect(i * plankW, 0, plankW, S);
+    ctx.strokeStyle = 'rgba(70, 64, 56, 0.08)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(i * plankW, 0);
+    ctx.lineTo(i * plankW, S);
+    ctx.stroke();
+  }
+
+  // World plane is 8.0m x 8.0m -> 256 px per meter
+  const pxPerM = S / 8.0;
+  const cx = S / 2;
+  const cy = S / 2;
+
+  // Fine 0.5m perspective grid
+  for (let m = -4; m <= 4; m += 0.5) {
+    const isMajor = Math.abs(m % 1) < 0.01;
+    const isAxis = Math.abs(m) < 0.01;
+    ctx.strokeStyle = isAxis
+      ? 'rgba(30, 41, 59, 0.30)'
+      : (isMajor ? 'rgba(30, 41, 59, 0.16)' : 'rgba(30, 41, 59, 0.075)');
+    ctx.lineWidth = isAxis ? 2.5 : (isMajor ? 1.5 : 1);
+
+    const p = cx + m * pxPerM;
+    ctx.beginPath();
+    ctx.moveTo(p, 0); ctx.lineTo(p, S);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, p); ctx.lineTo(S, p);
+    ctx.stroke();
+  }
+
+  // Subtle architectural dance compass ring (radius 1.18m)
+  const R = 1.18 * pxPerM;
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Inner reference ring (radius 0.78m)
+  ctx.strokeStyle = 'rgba(30, 41, 59, 0.12)';
+  ctx.setLineDash([10, 10]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 0.78 * pxPerM, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 8 compass ticks
+  for (let k = 0; k < 8; k++) {
+    const ang = (k * Math.PI) / 4;
+    const isCard = k % 2 === 0;
+    const r0 = R - (isCard ? 16 : 9);
+    const r1 = R + (isCard ? 16 : 9);
+    ctx.strokeStyle = isCard ? 'rgba(30, 41, 59, 0.48)' : 'rgba(30, 41, 59, 0.22)';
+    ctx.lineWidth = isCard ? 3.5 : 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+    ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+    ctx.stroke();
+  }
+
+  // Directional FRONT arrow on floor pointing toward +Z (canvas +Y = down)
+  ctx.fillStyle = 'rgba(217, 119, 6, 0.78)';
+  const ay = cy + R + 10;
+  ctx.beginPath();
+  ctx.moveTo(cx, ay + 24);
+  ctx.lineTo(cx - 16, ay - 2);
+  ctx.lineTo(cx + 16, ay - 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Helper to draw floor labels readable from front-left camera (+X, +Z)
+  function drawFloorLabel(worldX, worldZ, text, color, size = 42) {
+    const px = cx + worldX * pxPerM;
+    const py = cy + worldZ * pxPerM;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-Math.PI * 0.22);
+    ctx.font = `800 ${size}px Inter, DejaVu Sans, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(224, 219, 210, 0.78)';
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  // Remember: +Z = FRONT, -Z = BACK, +X = LEFT (dancer's left), -X = RIGHT (dancer's right)
+  drawFloorLabel(0.0, +1.42, 'FRONT', '#b45309', 46);
+  drawFloorLabel(0.0, -1.42, 'BACK', '#334155', 42);
+  drawFloorLabel(+1.42, 0.0, 'LEFT', '#0f766e', 44);
+  drawFloorLabel(-1.42, 0.0, 'RIGHT', '#c2410c', 44);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 8;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const floorGeo = new THREE.PlaneGeometry(8.0, 8.0);
+const floorMat = new THREE.MeshStandardMaterial({
+  map: createStudioFloorTexture(),
+  roughness: 0.84,
+  metalness: 0.02
+});
+const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+// Subtle dark cyclorama horizon fade ring around floor edge
+const borderGeo = new THREE.RingGeometry(3.5, 14.0, 64);
+const borderMat = new THREE.MeshBasicMaterial({ color: 0x131924, side: THREE.DoubleSide });
+const borderMesh = new THREE.Mesh(borderGeo, borderMat);
+borderMesh.rotation.x = -Math.PI / 2;
+borderMesh.position.y = 0.001;
+scene.add(borderMesh);
+
+// ============================================================================
+// 3. ARTICULATED 3D HUMAN MANNEQUIN RIG
+// ============================================================================
+const mats = {
+  bodyFront: new THREE.MeshStandardMaterial({ color: 0xebe6dc, roughness: 0.52, metalness: 0.04 }),
+  bodyBack:  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.62, metalness: 0.06 }),
+  spineLine: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.58, metalness: 0.08 }),
+  hairCap:   new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.05 }),
+  faceCue:   new THREE.MeshStandardMaterial({ color: 0xd8cfc2, roughness: 0.48, metalness: 0.04 }),
+  jointDark: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45, metalness: 0.14 }),
+
+  // Subtle Left (Teal) vs Right (Coral) limb shading + distinct joint accents
+  leftLimb:   new THREE.MeshStandardMaterial({ color: 0xd9ecea, roughness: 0.50, metalness: 0.04 }),
+  leftAccent: new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.42, metalness: 0.12 }),
+  leftHand:   new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.46, metalness: 0.08 }),
+
+  rightLimb:   new THREE.MeshStandardMaterial({ color: 0xf1e3d8, roughness: 0.50, metalness: 0.04 }),
+  rightAccent: new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.42, metalness: 0.12 }),
+  rightHand:   new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.46, metalness: 0.08 }),
+};
+
+function makeShadowMesh(geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+// Helper: tapered limb segment along -Y from 0 to -len
+function makeTaperedSegment(rTop, rBot, len, mat, accentMat = null) {
+  const g = new THREE.Group();
+  const cyl = makeShadowMesh(new THREE.CylinderGeometry(rTop, rBot, len, 20), mat);
+  cyl.position.y = -len / 2;
+  g.add(cyl);
+  if (accentMat) {
+    // subtle sleek collar band near top of segment
+    const band = makeShadowMesh(new THREE.CylinderGeometry(rTop * 1.03, rTop * 1.02, Math.min(0.028, len * 0.12), 20), accentMat);
+    band.position.y = -len * 0.16;
+    g.add(band);
+  }
+  return g;
+}
+
+const dancerRoot = new THREE.Group();
+scene.add(dancerRoot);
+
+// --- PELVIS ---
+const pelvisNode = new THREE.Group();
+dancerRoot.add(pelvisNode);
+
+// Sculpted pelvis core (front ivory + dorsal slate plate)
+const pelvisCore = makeShadowMesh(new THREE.SphereGeometry(0.11, 24, 18), mats.bodyFront);
+pelvisCore.scale.set(1.30, 0.88, 0.86);
+pelvisNode.add(pelvisCore);
+
+const pelvisBackPlate = makeShadowMesh(new THREE.SphereGeometry(0.105, 20, 14), mats.bodyBack);
+pelvisBackPlate.scale.set(1.18, 0.82, 0.56);
+pelvisBackPlate.position.set(0, 0.0, -0.046);
+pelvisNode.add(pelvisBackPlate);
+
+// Subtle waist/hip belt cue (anterior)
+const hipBelt = makeShadowMesh(new THREE.TorusGeometry(0.115, 0.011, 10, 28), mats.jointDark);
+hipBelt.rotation.x = Math.PI / 2;
+hipBelt.scale.set(1.18, 0.78, 1.0);
+hipBelt.position.y = 0.055;
+pelvisNode.add(hipBelt);
+
+// --- ARTICULATED 4-SEGMENT SPINE ---
+// 1) Lumbar
+const lumbarNode = new THREE.Group();
+lumbarNode.position.set(0, 0.085, 0);
+pelvisNode.add(lumbarNode);
+
+const lumbarFront = makeShadowMesh(new THREE.CylinderGeometry(0.112, 0.118, 0.145, 22), mats.bodyFront);
+lumbarFront.scale.set(1.06, 1, 0.78);
+lumbarFront.position.y = 0.065;
+lumbarNode.add(lumbarFront);
+
+const lumbarBack = makeShadowMesh(new THREE.BoxGeometry(0.12, 0.125, 0.032), mats.bodyBack);
+lumbarBack.position.set(0, 0.065, -0.080);
+lumbarNode.add(lumbarBack);
+
+// 2) Mid-Spine
+const midSpineNode = new THREE.Group();
+midSpineNode.position.set(0, 0.13, 0);
+lumbarNode.add(midSpineNode);
+
+const midFront = makeShadowMesh(new THREE.CylinderGeometry(0.134, 0.112, 0.16, 22), mats.bodyFront);
+midFront.scale.set(1.08, 1, 0.80);
+midFront.position.y = 0.075;
+midSpineNode.add(midFront);
+
+const midBack = makeShadowMesh(new THREE.BoxGeometry(0.15, 0.14, 0.035), mats.bodyBack);
+midBack.position.set(0, 0.075, -0.090);
+midSpineNode.add(midBack);
+
+// 3) Upper Thoracic / Chest
+const chestNode = new THREE.Group();
+chestNode.position.set(0, 0.145, 0);
+midSpineNode.add(chestNode);
+
+const chestCore = makeShadowMesh(new THREE.SphereGeometry(0.145, 26, 20), mats.bodyFront);
+chestCore.scale.set(1.22, 0.92, 0.76);
+chestCore.position.y = 0.085;
+chestNode.add(chestCore);
+
+// Clear Back-of-Ribcage dorsal shield (unmistakable Front vs Back!)
+const chestBackShield = makeShadowMesh(new THREE.SphereGeometry(0.138, 22, 16), mats.bodyBack);
+chestBackShield.scale.set(1.12, 0.86, 0.44);
+chestBackShield.position.set(0, 0.085, -0.064);
+chestNode.add(chestBackShield);
+
+// Subtle collarbone / sternum ridge on front
+const clavicleBar = makeShadowMesh(new THREE.CapsuleGeometry(0.016, 0.24, 8, 14), mats.bodyFront);
+clavicleBar.rotation.z = Math.PI / 2;
+clavicleBar.position.set(0, 0.145, 0.052);
+chestNode.add(clavicleBar);
+
+// 4) Neck & Head
+const neckNode = new THREE.Group();
+neckNode.position.set(0, 0.175, 0.005);
+chestNode.add(neckNode);
+
+const neckMesh = makeShadowMesh(new THREE.CylinderGeometry(0.044, 0.052, 0.095, 18), mats.bodyFront);
+neckMesh.position.y = 0.045;
+neckNode.add(neckMesh);
+
+const headNode = new THREE.Group();
+headNode.position.set(0, 0.088, 0.005);
+neckNode.add(headNode);
+
+// Cranium
+const skull = makeShadowMesh(new THREE.SphereGeometry(0.095, 24, 20), mats.bodyFront);
+skull.scale.set(0.86, 1.12, 0.98);
+skull.position.y = 0.095;
+headNode.add(skull);
+
+// Back-of-head dark slate cap (positioned posteriorly so face & gaze read unmistakably!)
+const hairCap = makeShadowMesh(new THREE.SphereGeometry(0.098, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), mats.hairCap);
+hairCap.scale.set(0.87, 1.08, 0.96);
+hairCap.rotation.x = -1.12;
+hairCap.position.set(0, 0.098, -0.016);
+headNode.add(hairCap);
+
+// Prominent stylized Nose (+Z front orientation cue!)
+const nose = makeShadowMesh(new THREE.ConeGeometry(0.020, 0.048, 12), mats.faceCue);
+nose.rotation.x = Math.PI / 2;
+nose.position.set(0, 0.088, 0.106);
+headNode.add(nose);
+
+// Crisp Brow / Eye-line cue
+const brow = makeShadowMesh(new THREE.BoxGeometry(0.096, 0.016, 0.024), mats.spineLine);
+brow.position.set(0, 0.114, 0.086);
+headNode.add(brow);
+
+// Ears with subtle L/R tint
+const earL = makeShadowMesh(new THREE.SphereGeometry(0.018, 10, 10), mats.leftAccent);
+earL.scale.set(0.45, 1.2, 0.85);
+earL.position.set(+0.082, 0.092, -0.004);
+headNode.add(earL);
+
+const earR = makeShadowMesh(new THREE.SphereGeometry(0.018, 10, 10), mats.rightAccent);
+earR.scale.set(0.45, 1.2, 0.85);
+earR.position.set(-0.082, 0.092, -0.004);
+headNode.add(earR);
+
+// --- ARMS (L = +X Teal, R = -X Coral) ---
+const ARM_L1 = 0.29;
+const ARM_L2 = 0.26;
+
+function buildArm(side) {
+  const isLeft = side === 'L';
+  const sign = isLeft ? +1 : -1;
+  const limbMat = isLeft ? mats.leftLimb : mats.rightLimb;
+  const accMat = isLeft ? mats.leftAccent : mats.rightAccent;
+  const handMat = isLeft ? mats.leftHand : mats.rightHand;
+
+  const shoulderMount = new THREE.Group();
+  shoulderMount.position.set(sign * 0.195, 0.135, 0.0);
+  chestNode.add(shoulderMount);
+
+  const shoulderCap = makeShadowMesh(new THREE.SphereGeometry(0.052, 18, 14), accMat);
+  shoulderMount.add(shoulderCap);
+
+  const upperArm = new THREE.Group();
+  shoulderMount.add(upperArm);
+  upperArm.add(makeTaperedSegment(0.044, 0.036, ARM_L1, limbMat));
+
+  const elbowNode = new THREE.Group();
+  elbowNode.position.set(0, -ARM_L1, 0);
+  upperArm.add(elbowNode);
+
+  const elbowCap = makeShadowMesh(new THREE.SphereGeometry(0.037, 16, 12), accMat);
+  elbowNode.add(elbowCap);
+
+  const forearm = new THREE.Group();
+  elbowNode.add(forearm);
+  forearm.add(makeTaperedSegment(0.036, 0.027, ARM_L2, limbMat, accMat));
+
+  const wristNode = new THREE.Group();
+  wristNode.position.set(0, -ARM_L2, 0);
+  forearm.add(wristNode);
+
+  const wristSphere = makeShadowMesh(new THREE.SphereGeometry(0.026, 14, 10), accMat);
+  wristNode.add(wristSphere);
+
+  // Sculpted hand paddle along -Y (palm faces local +Z, dorsal faces -Z)
+  const handNode = new THREE.Group();
+  wristNode.add(handNode);
+  const palm = makeShadowMesh(new THREE.BoxGeometry(0.072, 0.135, 0.022), handMat);
+  palm.position.set(0, -0.072, 0);
+  handNode.add(palm);
+
+  const fingerTip = makeShadowMesh(new THREE.SphereGeometry(0.035, 14, 10), handMat);
+  fingerTip.scale.set(1.0, 0.85, 0.32);
+  fingerTip.position.set(0, -0.138, 0);
+  handNode.add(fingerTip);
+
+  // Subtle thumb cue
+  const thumb = makeShadowMesh(new THREE.CapsuleGeometry(0.011, 0.036, 6, 10), handMat);
+  thumb.position.set(-sign * 0.042, -0.042, 0.008);
+  thumb.rotation.z = sign * 0.45;
+  handNode.add(thumb);
+
+  return { shoulderMount, upperArm, elbowNode, forearm, wristNode, handNode };
+}
+
+const leftArm = buildArm('L');
+const rightArm = buildArm('R');
+
+// --- LEGS (L = +X Teal, R = -X Coral) ---
+const LEG_L1 = 0.42;
+const LEG_L2 = 0.41;
+
+function buildLeg(side) {
+  const isLeft = side === 'L';
+  const sign = isLeft ? +1 : -1;
+  const limbMat = isLeft ? mats.leftLimb : mats.rightLimb;
+  const accMat = isLeft ? mats.leftAccent : mats.rightAccent;
+
+  const hipNode = new THREE.Group();
+  hipNode.position.set(sign * 0.105, -0.042, 0.0);
+  pelvisNode.add(hipNode);
+
+  const hipSphere = makeShadowMesh(new THREE.SphereGeometry(0.066, 18, 14), limbMat);
+  hipNode.add(hipSphere);
+
+  hipNode.add(makeTaperedSegment(0.068, 0.050, LEG_L1, limbMat, accMat));
+
+  const kneeNode = new THREE.Group();
+  kneeNode.position.set(0, -LEG_L1, 0);
+  hipNode.add(kneeNode);
+
+  const kneeCap = makeShadowMesh(new THREE.SphereGeometry(0.050, 16, 14), accMat);
+  kneeNode.add(kneeCap);
+
+  kneeNode.add(makeTaperedSegment(0.048, 0.035, LEG_L2, limbMat));
+
+  const ankleNode = new THREE.Group();
+  ankleNode.position.set(0, -LEG_L2, 0);
+  kneeNode.add(ankleNode);
+
+  const ankleCollar = makeShadowMesh(new THREE.SphereGeometry(0.035, 14, 12), accMat);
+  ankleNode.add(ankleCollar);
+
+  // Foot extending forward along local +Z, sole along local -Y
+  const footGroup = new THREE.Group();
+  ankleNode.add(footGroup);
+
+  const heel = makeShadowMesh(new THREE.SphereGeometry(0.036, 14, 10), accMat);
+  heel.scale.set(0.95, 0.9, 1.15);
+  heel.position.set(0, -0.025, -0.015);
+  footGroup.add(heel);
+
+  const footBody = makeShadowMesh(new THREE.BoxGeometry(0.072, 0.046, 0.165), limbMat);
+  footBody.position.set(0, -0.032, 0.068);
+  footGroup.add(footBody);
+
+  const toeBox = makeShadowMesh(new THREE.SphereGeometry(0.036, 14, 10), accMat);
+  toeBox.scale.set(1.02, 0.62, 1.25);
+  toeBox.position.set(0, -0.038, 0.152);
+  footGroup.add(toeBox);
+
+  return { hipNode, kneeNode, ankleNode, footGroup };
+}
+
+const leftLeg = buildLeg('L');
+const rightLeg = buildLeg('R');
+
+// ============================================================================
+// 4. ANALYTICAL 2-BONE ARM IK & FLOOR CONTACT SOLVER
+// ============================================================================
+const _v1 = new THREE.Vector3();
+const _v2 = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+const _v4 = new THREE.Vector3();
+const _m1 = new THREE.Matrix4();
+const _q1 = new THREE.Quaternion();
+const _q2 = new THREE.Quaternion();
+const _qInv = new THREE.Quaternion();
+
+function solveTwoBoneArmIK(arm, targetWorld, poleWorld, handAimWorld = null) {
+  // Update ancestor world matrices first
+  dancerRoot.updateMatrixWorld(true);
+
+  const shoulderPos = new THREE.Vector3();
+  arm.shoulderMount.getWorldPosition(shoulderPos);
+
+  const dVec = targetWorld.clone().sub(shoulderPos);
+  const rawDist = dVec.length();
+  const maxReach = (ARM_L1 + ARM_L2) * 0.996;
+  const dist = clamp(rawDist, 0.08, maxReach);
+
+  const u = rawDist > 1e-5 ? dVec.divideScalar(rawDist) : new THREE.Vector3(0, -1, 0);
+
+  // Bend plane normal / pole direction perpendicular to u
+  const poleDir = poleWorld.clone().sub(shoulderPos);
+  const v = poleDir.sub(u.clone().multiplyScalar(poleDir.dot(u)));
+  if (v.lengthSq() < 1e-6) {
+    v.set(0, 1, 0);
+    v.sub(u.clone().multiplyScalar(v.dot(u)));
+    if (v.lengthSq() < 1e-6) v.set(1, 0, 0);
+  }
+  v.normalize();
+
+  // Law of cosines
+  const cosA = clamp((ARM_L1 * ARM_L1 + dist * dist - ARM_L2 * ARM_L2) / (2 * ARM_L1 * dist), -1, 1);
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+  const elbowWorld = shoulderPos.clone()
+    .addScaledVector(u, ARM_L1 * cosA)
+    .addScaledVector(v, ARM_L1 * sinA);
+
+  // Prevent elbow from penetrating studio floor!
+  if (elbowWorld.y < 0.042) {
+    elbowWorld.y = 0.042;
+    const toElbow = elbowWorld.clone().sub(shoulderPos).normalize();
+    elbowWorld.copy(shoulderPos).addScaledVector(toElbow, ARM_L1);
+  }
+
+  const wristWorld = shoulderPos.clone().addScaledVector(u, dist);
+
+  // Helper: build world quaternion where local -Y aligns with dir and local +Z aligns near refZ
+  function quatFromNegYAndRef(dir, ref) {
+    const negY = dir.clone().normalize();
+    const yAxis = negY.clone().negate();
+    let zAxis = ref.clone().sub(yAxis.clone().multiplyScalar(ref.dot(yAxis)));
+    if (zAxis.lengthSq() < 1e-6) {
+      zAxis.set(0, 0, 1).sub(yAxis.clone().multiplyScalar(yAxis.z));
+      if (zAxis.lengthSq() < 1e-6) zAxis.set(1, 0, 0);
+    }
+    zAxis.normalize();
+    const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
+    zAxis.crossVectors(xAxis, yAxis).normalize();
+    const m = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+    return new THREE.Quaternion().setFromRotationMatrix(m);
+  }
+
+  // Orient Upper Arm
+  const upperDir = elbowWorld.clone().sub(shoulderPos).normalize();
+  const upperWorldQ = quatFromNegYAndRef(upperDir, v);
+  arm.shoulderMount.getWorldQuaternion(_qInv).invert();
+  arm.upperArm.quaternion.copy(_qInv).multiply(upperWorldQ);
+  arm.upperArm.updateMatrixWorld(true);
+
+  // Orient Forearm
+  const foreDir = wristWorld.clone().sub(elbowWorld).normalize();
+  const foreWorldQ = quatFromNegYAndRef(foreDir, v);
+  arm.elbowNode.getWorldQuaternion(_qInv).invert();
+  arm.forearm.quaternion.copy(_qInv).multiply(foreWorldQ);
+  arm.forearm.updateMatrixWorld(true);
+
+  // Orient Hand (either continuing forearm direction or lying flush along floor!)
+  if (handAimWorld) {
+    const handDir = handAimWorld.dir.clone().normalize();
+    const palmRef = handAimWorld.palmNormal.clone().normalize();
+    const handWorldQ = quatFromNegYAndRef(handDir, palmRef);
+    arm.wristNode.getWorldQuaternion(_qInv).invert();
+    arm.handNode.quaternion.copy(_qInv).multiply(handWorldQ);
+  } else {
+    arm.handNode.quaternion.identity();
+  }
+}
+
+// Anatomical body-support contact points (for exact zero-sink, zero-float floor alignment!)
+const bodyContactPoints = [
+  // Pelvis surfaces
+  { node: pelvisNode, pos: new THREE.Vector3(0, 0, -0.095) },       // sacrum / back of pelvis
+  { node: pelvisNode, pos: new THREE.Vector3(+0.085, -0.098, -0.015) }, // left sitting bone
+  { node: pelvisNode, pos: new THREE.Vector3(-0.085, -0.098, -0.015) }, // right sitting bone
+  { node: pelvisNode, pos: new THREE.Vector3(+0.145, -0.015, 0) },  // outer left hip
+  { node: pelvisNode, pos: new THREE.Vector3(-0.145, -0.015, 0) },  // outer right hip
+  // Spine & Chest surfaces
+  { node: lumbarNode, pos: new THREE.Vector3(0, 0.065, -0.094) },
+  { node: midSpineNode, pos: new THREE.Vector3(0, 0.075, -0.104) },
+  { node: chestNode, pos: new THREE.Vector3(+0.10, 0.085, -0.112) }, // left scapula
+  { node: chestNode, pos: new THREE.Vector3(-0.10, 0.085, -0.112) }, // right scapula
+  { node: chestNode, pos: new THREE.Vector3(+0.225, 0.135, 0) },     // outer left shoulder
+  // Head surfaces
+  { node: headNode, pos: new THREE.Vector3(0, 0.095, -0.094) },      // occiput (back of head)
+  { node: headNode, pos: new THREE.Vector3(+0.085, 0.095, 0) },      // left side of head
+  // Leg surfaces (heels, calves, knees, thighs)
+  { node: leftLeg.kneeNode, pos: new THREE.Vector3(0, 0, -0.052) },
+  { node: leftLeg.kneeNode, pos: new THREE.Vector3(+0.052, 0, 0) },
+  { node: leftLeg.ankleNode, pos: new THREE.Vector3(0, -0.058, -0.015) }, // left heel bottom
+  { node: leftLeg.ankleNode, pos: new THREE.Vector3(0, -0.032, -0.055) }, // left heel back
+  { node: leftLeg.ankleNode, pos: new THREE.Vector3(+0.040, -0.025, 0) }, // outer left ankle
+  { node: leftLeg.ankleNode, pos: new THREE.Vector3(0, -0.058, 0.155) },  // left toe sole
+  { node: rightLeg.kneeNode, pos: new THREE.Vector3(0, 0, -0.052) },
+  { node: rightLeg.ankleNode, pos: new THREE.Vector3(0, -0.058, -0.015) },
+  { node: rightLeg.ankleNode, pos: new THREE.Vector3(0, -0.032, -0.055) },
+  { node: rightLeg.ankleNode, pos: new THREE.Vector3(0, -0.058, 0.155) },
+];
+
+function groundBodyToFloor() {
+  dancerRoot.updateMatrixWorld(true);
+  let minY = Infinity;
+  const wp = new THREE.Vector3();
+  for (const cp of bodyContactPoints) {
+    wp.copy(cp.pos);
+    cp.node.localToWorld(wp);
+    if (wp.y < minY) minY = wp.y;
+  }
+  pelvisNode.position.y -= minY;
+  dancerRoot.updateMatrixWorld(true);
+}
+
+// ============================================================================
+// 5. CHOREOGRAPHIC KINEMATICS ENGINE (b = beat in [0..8], t = 1.5 + b)
+// ============================================================================
+
+// Keyframe tables for wrist targets in world space (exact Labanotation directions)
+// Format: [beat, x, y, z, easeMode]
+const LEFT_WRIST_KEYS = [
+  [0.00, +0.58, 0.040, -0.88, 'smooth'],  // Prep: Left-Backward Middle (wide V on floor)
+  [0.45, +0.36, 0.042, -1.00, 'smooth'],  // M7 Beat 1.45: Long sweeping arc along floor
+  [0.88, +0.06, 0.042, -1.03, 'smooth'],  // M7 Beat 1.88: Place High (straight overhead along floor)
+  [1.40, +0.06, 0.042, -1.03, 'smooth'],  // M7 Beat 2.4: Hold straight overhead on left side
+  [1.70, +0.36, 0.040, -0.70, 'smooth'],  // M7 Beat 2.7: Sweeping down along floor
+  [1.92, +0.36, 0.036, -0.34, 'smooth'],  // M7 Beat 2.92: Left palm on floor beside torso
+  [2.65, +0.26, 0.036, -0.22, 'smooth'],  // M7 Beat 3.65: Palm sliding/assisting rise onto left hip
+  [3.35, +0.28, 0.095, -0.14, 'smooth'],  // M7 Beat 4.35: Pivoting CW onto both sitting bones
+  [3.95, +0.27, 0.110, -0.09, 'smooth'],  // M7 Beat 4.95: Place Low beside/slightly behind left hip
+  [4.12, +0.28, 0.105, -0.09, 'sine'],    // M8 Beat 1.12: Begin snow-angel floor slide
+  [5.00, +0.52, 0.045, -0.18, 'sine'],    // M8 Beat 2.0: Gliding wide along floor
+  [5.90, +0.69, 0.040, -0.36, 'sine'],    // M8 Beat 2.9: Wide Side Middle snow-angel on floor
+  [6.90, +0.68, 0.040, -0.64, 'sine'],    // M8 Beat 3.9: Gliding back-diagonal along floor
+  [7.85, +0.58, 0.040, -0.88, 'smooth'],  // M8 Beat 4.85: Back to Prep Left-Backward Middle
+  [8.50, +0.58, 0.040, -0.88, 'smooth'],
+];
+
+const RIGHT_WRIST_KEYS = [
+  [0.00, -0.58, 0.040, -0.88, 'smooth'],  // Prep: Right-Backward Middle (wide V on floor)
+  [0.45, -0.26, 0.250, -0.98, 'smooth'],  // M7 Beat 1.45: Lifting & sweeping inward with roll
+  [0.90, +0.05, 0.360, -1.03, 'smooth'],  // M7 Beat 1.9: Straight overhead (Place High) on left side
+  [1.40, +0.05, 0.360, -1.03, 'smooth'],  // M7 Beat 2.40: Hold straight overhead
+  [1.62, +0.46, 0.480, -0.68, 'sine'],    // M7 Beat 2.62: Wide circling sweep forward
+  [1.82, +0.66, 0.390, -0.22, 'sine'],    // M7 Beat 2.82: Forward Middle (clear horizontal reach in front of chest!)
+  [2.04, +0.64, 0.420, -0.14, 'sine'],    // M7 Beat 3.04: Forward Middle transitioning into side sweep
+  [2.32, +0.46, 0.520, +0.14, 'sine'],    // M7 Beat 3.32: Wide horizontal open arc
+  [2.65, +0.04, 0.620, +0.46, 'smooth'],  // M7 Beat 3.65: Side Right Middle (+Z at shoulder height!)
+  [3.20, -0.24, 0.420, +0.22, 'smooth'],  // M7 Beat 4.2: Lowering while pivoting 90 deg CW
+  [3.70, -0.28, 0.150, -0.04, 'smooth'],  // M7 Beat 4.7: Arriving Place Low
+  [3.95, -0.27, 0.110, -0.09, 'smooth'],  // M7 Beat 4.95: Place Low beside/slightly behind right hip
+  [4.12, -0.28, 0.105, -0.09, 'sine'],    // M8 Beat 1.12: Begin snow-angel floor slide
+  [5.00, -0.52, 0.045, -0.18, 'sine'],    // M8 Beat 2.0: Gliding wide along floor
+  [5.90, -0.69, 0.040, -0.36, 'sine'],    // M8 Beat 2.9: Wide Side Middle snow-angel on floor
+  [6.90, -0.68, 0.040, -0.64, 'sine'],    // M8 Beat 3.9: Gliding back-diagonal along floor
+  [7.85, -0.58, 0.040, -0.88, 'smooth'],  // M8 Beat 4.85: Back to Prep Right-Backward Middle
+  [8.50, -0.58, 0.040, -0.88, 'smooth'],
+];
+
+function poseDancer(b) {
+  // ------------------------------------------------------------------
+  // A. PELVIS POSITION & ORIENTATION
+  // ------------------------------------------------------------------
+  const pelvisX = sampleScalar([
+    [0.0, 0.0],
+    [1.15, +0.10],
+    [2.0, +0.10],
+    [2.68, +0.06],
+    [3.65, 0.0],
+    [8.0, 0.0]
+  ], b);
+
+  const pelvisZ = sampleScalar([
+    [0.0, 0.0],
+    [2.0, 0.0],
+    [3.6, 0.02],
+    [5.5, 0.04],
+    [7.8, 0.0],
+    [8.0, 0.0]
+  ], b);
+
+  pelvisNode.position.set(pelvisX, 0.20, pelvisZ); // y solved precisely by groundBodyToFloor()
+
+  if (b <= 1.15) {
+    // Smooth 1/4 turn (90 deg CCW to left) around longitudinal axis: Q_x(-90°) * Q_y(roll)
+    const rollDeg = sampleScalar([
+      [0.00, 0.0, 'smoother'],
+      [1.15, 90.0]
+    ], b);
+    const qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -90 * DEG);
+    const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rollDeg * DEG);
+    pelvisNode.quaternion.copy(qx).multiply(qy);
+  } else {
+    // Continuous transition from Q_x(-90°)*Q_y(+90°) == Q_y(+90°)*Q_x(0°)*Q_z(-90°)
+    const yawDeg = sampleScalar([
+      [1.15, 90.0],
+      [2.68, 90.0, 'smoother'],
+      [3.68, 0.0],   // 90 deg CW pivot right onto both sitting bones facing +Z!
+      [8.00, 0.0]
+    ], b);
+
+    const sideTiltDeg = sampleScalar([
+      [1.15, -90.0],
+      [2.00, -90.0, 'smoother'],
+      [2.68, -32.0, 'smooth'],   // Rising onto left hip into Forward High (~58 deg above floor)
+      [3.58, 0.0],               // Settling evenly onto both sitting bones
+      [8.00, 0.0]
+    ], b);
+
+    const pitchDeg = sampleScalar([
+      [1.15, 0.0],
+      [2.00, 0.0],
+      [2.68, +10.0],             // Slight forward inclination on left hip (Forward High)
+      [3.65, +1.0],
+      [3.98, 0.0, 'sine'],       // Upright vertical at end of M7 Beat 4!
+      [4.12, -4.0, 'sine'],
+      [5.00, -34.0, 'sine'],     // M8 Beat 1: pelvis rolls back smoothly
+      [5.85, -66.0, 'sine'],     // M8 Beat 2.85: lumbar on floor, mid-torso reclined ~42 deg!
+      [6.85, -86.0, 'smooth'],   // M8 Beat 3.85: mid-back & scapulae settling onto floor
+      [7.75, -90.0],             // M8 Beat 4.75: completely flat supine!
+      [8.00, -90.0]
+    ], b);
+
+    const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yawDeg * DEG);
+    const qPitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), pitchDeg * DEG);
+    const qTilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), sideTiltDeg * DEG);
+    pelvisNode.quaternion.copy(qYaw).multiply(qPitch).multiply(qTilt);
+  }
+
+  // ------------------------------------------------------------------
+  // B. 4-SEGMENT ARTICULATED SPINE & HEAD
+  // ------------------------------------------------------------------
+  // Carefully balanced M8 flexion so upper torso reclines smoothly across all 4 beats:
+  // b=4.0: 0 deg | b=5.0: ~22 deg | b=5.85: ~48 deg | b=6.85: ~72 deg | b=7.85: 90 deg (flat)
+  const lumbarFlex = sampleScalar([
+    [0.0, 0], [0.55, 3], [1.2, 2], [2.0, 3],
+    [2.65, 8], [3.65, 1], [3.98, 0],
+    [4.6, 6], [5.3, 6], [6.0, 2], [6.7, 0], [8.0, 0]
+  ], b);
+
+  const midFlex = sampleScalar([
+    [0.0, 0], [0.55, 4], [1.2, 2], [2.0, 4],
+    [2.65, 10], [3.65, 1], [3.98, 0],
+    [4.6, 5], [5.5, 8], [6.3, 6], [7.0, 2], [7.65, 0], [8.0, 0]
+  ], b);
+
+  const chestFlex = sampleScalar([
+    [0.0, 0], [0.55, 3], [1.2, 2], [2.0, 3],
+    [2.65, 8], [3.65, 1], [3.98, 0],
+    [4.6, 4], [5.6, 8], [6.6, 10], [7.25, 5], [7.80, 0], [8.0, 0]
+  ], b);
+
+  const spineSideLift = sampleScalar([
+    [0.0, 0], [1.9, 0], [2.35, +8], [2.75, +4], [3.55, 0], [8.0, 0]
+  ], b);
+
+  const spineTwist = sampleScalar([
+    [0.0, 0], [0.45, +8], [1.15, 0], [2.65, -5], [3.2, -9], [3.75, 0], [8.0, 0]
+  ], b);
+
+  const neckFlex = sampleScalar([
+    [0.0, 0], [1.2, 0], [2.0, 2], [2.65, 5], [3.65, 0], [3.98, 0],
+    [4.8, 4], [5.8, 9], [6.8, 12], [7.45, 6], [7.90, 0], [8.0, 0]
+  ], b);
+
+  const headSideLift = sampleScalar([
+    [0.0, 0], [1.1, 0], [1.5, +4], [2.35, +6], [3.5, 0], [8.0, 0]
+  ], b);
+
+  lumbarNode.rotation.set(lumbarFlex * DEG, (spineTwist * 0.3) * DEG, (spineSideLift * 0.35) * DEG);
+  midSpineNode.rotation.set(midFlex * DEG, (spineTwist * 0.35) * DEG, (spineSideLift * 0.4) * DEG);
+  chestNode.rotation.set(chestFlex * DEG, (spineTwist * 0.35) * DEG, (spineSideLift * 0.25) * DEG);
+  neckNode.rotation.set((neckFlex * 0.5) * DEG, 0, (headSideLift * 0.5) * DEG);
+  headNode.rotation.set((neckFlex * 0.5) * DEG, 0, (headSideLift * 0.5) * DEG);
+
+  // ------------------------------------------------------------------
+  // C. LEGS (Biomechanically grounded ON the studio floor — hips never lift!)
+  // ------------------------------------------------------------------
+  // RIGHT LEG: stays extended flat along the floor (+Z) throughout!
+  const rHipFlex = sampleScalar([
+    [0.00, 0.0],
+    [1.40, 0.0],
+    [2.00, -8.0],
+    [2.68, -14.0],    // cancels +10 deg pelvis pitch so right leg stays flat on floor!
+    [3.65, -89.0],    // sitting upright: right leg straight horizontal along +Z!
+    [3.98, -89.5],
+    [4.12, -85.5, 'sine'],
+    [5.00, -56.0, 'sine'],   // pelvis -34 + hip -56 = -90 (flat on floor!)
+    [5.85, -24.0, 'sine'],   // pelvis -66 + hip -24 = -90 (flat on floor!)
+    [6.85, -4.0,  'smooth'], // pelvis -86 + hip -4  = -90 (flat on floor!)
+    [7.75, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  // At b=2.68, sideTilt = -32 deg -> rHipAbd = -58 deg puts right leg at -90 deg = DEAD HORIZONTAL along +Z!
+  const rHipAbd = sampleScalar([
+    [0.00, -1.5],
+    [1.15, -4.5],
+    [2.00, -7.0],
+    [2.68, -58.0],
+    [3.65, -2.5],
+    [7.75, -1.5],
+    [8.00, -1.5]
+  ], b);
+
+  const rHipRoll = sampleScalar([
+    [0.00, 0.0],
+    [1.40, 0.0],
+    [2.00, -6.0],
+    [2.68, -22.0],
+    [3.65, -2.0],
+    [7.75, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  const rKneeBend = sampleScalar([
+    [0.00, 0.0],
+    [1.40, 0.0],
+    [2.00, 10.0],
+    [2.68, 10.0],
+    [3.65, 2.0],
+    [7.75, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  const rAnklePitch = sampleScalar([
+    [0.00, 22.0],
+    [3.65, 16.0],
+    [7.75, 22.0],
+    [8.00, 22.0]
+  ], b);
+
+  rightLeg.hipNode.rotation.order = 'ZXY';
+  rightLeg.hipNode.rotation.set(rHipFlex * DEG, rHipRoll * DEG, rHipAbd * DEG);
+  rightLeg.kneeNode.rotation.set(rKneeBend * DEG, 0, 0);
+  rightLeg.ankleNode.rotation.set(rAnklePitch * DEG, 0, 0);
+
+  // LEFT LEG: bends ~90 deg at Beat 2.5-3.0 (·x·), rests HORIZONTALLY on its outer side
+  // on the floor during Beat 3 (so left hip/buttock sits SOLIDLY on the floor!), then lifts
+  // upright during Beat 4 pivot onto both sitting bones, and smoothly straightens in M8!
+  const lHipFlex = sampleScalar([
+    [0.00, 0.0],
+    [1.42, 0.0],
+    [2.00, -42.0],    // Beat 2.5-3.0: left thigh draws slightly forward while knee bends ~90 deg
+    [2.68, -98.0],    // Beat 3.65: left thigh horizontal ON the floor in front of left hip!
+    [3.65, -124.0],   // Beat 4.65: sitting upright, left knee up (~68 deg), foot flat on floor!
+    [3.98, -124.0],
+    [4.12, -118.0, 'sine'],
+    [5.00, -82.0, 'sine'],
+    [5.85, -42.0, 'sine'],
+    [6.85, -10.0, 'smooth'],
+    [7.75, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  const lHipAbd = sampleScalar([
+    [0.00, +1.5],
+    [1.42, +1.5],
+    [2.00, +5.0],
+    [2.68, -12.0],
+    [3.65, +8.0],
+    [6.50, +3.0],
+    [7.75, +1.5],
+    [8.00, +1.5]
+  ], b);
+
+  // External rotation (+74 deg at b=2.68) lays the bent left shin HORIZONTALLY along the floor
+  // instead of stabbing downward, keeping the left hip/sitting bone firmly grounded on y=0!
+  const lHipRoll = sampleScalar([
+    [0.00, 0.0],
+    [1.42, 0.0],
+    [2.00, +12.0],
+    [2.68, +74.0],    // outer left thigh & shin flat on floor in dancer's side-sit!
+    [3.65, +6.0],     // smoothly unwinds to upright knee facing +Z
+    [7.00, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  const lKneeBend = sampleScalar([
+    [0.00, 0.0],
+    [1.42, 0.0, 'smoother'],
+    [2.00, 92.0],     // Beat 2.5-3.0: ~90 deg contraction (·x·)!
+    [2.68, 92.0],     // Beat 3.65: bent horizontally on floor supporting left hip
+    [3.65, 68.0],     // Beat 4.65: foot planted flat on floor in seated pose
+    [3.98, 68.0],
+    [4.12, 66.0, 'sine'],
+    [5.00, 50.0, 'sine'],
+    [5.85, 28.0, 'sine'],
+    [6.85, 8.0,  'smooth'],
+    [7.75, 0.0],
+    [8.00, 0.0]
+  ], b);
+
+  const lAnklePitch = sampleScalar([
+    [0.00, 22.0],
+    [2.00, 18.0],
+    [2.68, 22.0],
+    [3.65, 34.0],
+    [5.00, 28.0],
+    [6.50, 22.0],
+    [8.00, 22.0]
+  ], b);
+
+  leftLeg.hipNode.rotation.order = 'ZXY';
+  leftLeg.hipNode.rotation.set(lHipFlex * DEG, lHipRoll * DEG, lHipAbd * DEG);
+  leftLeg.kneeNode.rotation.set(lKneeBend * DEG, 0, 0);
+  leftLeg.ankleNode.rotation.set(lAnklePitch * DEG, 0, 0);
+
+  // ------------------------------------------------------------------
+  // D. EXACT FLOOR GROUNDING (ZERO SINK, ZERO FLOAT)
+  // ------------------------------------------------------------------
+  groundBodyToFloor();
+
+  // ------------------------------------------------------------------
+  // E. 2-BONE WORLD-SPACE ARM IK (GUARANTEED FLOOR SLIDES & EXACT DIRECTIONS)
+  // ------------------------------------------------------------------
+  const lTarget = sampleVec3(LEFT_WRIST_KEYS, b);
+  const rTarget = sampleVec3(RIGHT_WRIST_KEYS, b);
+
+  // Refine Right Arm Forward Middle (b ~ 1.85-2.05) & Side Right Middle (b ~ 2.55-2.75)
+  // relative to live right shoulder Y so Middle level is ALWAYS exact shoulder height!
+  const rsWorld = new THREE.Vector3();
+  rightArm.shoulderMount.getWorldPosition(rsWorld);
+  if (b >= 1.50 && b <= 2.95) {
+    const midBlend = smoothstep(1.50, 1.82, b) * (1.0 - smoothstep(2.70, 2.95, b));
+    rTarget.y = lerp(rTarget.y, rsWorld.y + 0.02, midBlend * 0.85);
+  }
+
+  // Pole hints keep elbows anatomically natural
+  const lPole = sampleVec3([
+    [0.0,  +0.62, 0.14, -0.58],
+    [0.55, +0.45, 0.10, -0.78],  // long graceful sweep overhead in Beat 1
+    [1.15, +0.25, 0.08, -0.75],
+    [2.00, +0.18, 0.30, -0.60],  // elbow bends naturally up/back as palm presses floor
+    [2.68, +0.16, 0.32, -0.48],
+    [3.65, +0.36, 0.32, -0.35],
+    [4.50, +0.48, 0.24, -0.32],  // elbows soften wide & low during M8 snow-angel
+    [6.00, +0.62, 0.12, -0.30],
+    [8.00, +0.62, 0.14, -0.58],
+  ], b);
+
+  const rPole = sampleVec3([
+    [0.0,  -0.62, 0.14, -0.58],
+    [1.15, -0.18, 0.48, -0.72],
+    [1.92, +0.18, 0.24, -0.55],  // natural elbow line on Forward Middle
+    [2.65, -0.18, 0.46, +0.18],  // open sweeping elbow on Side Right Middle
+    [3.65, -0.36, 0.32, -0.35],
+    [4.50, -0.48, 0.24, -0.32],
+    [6.00, -0.62, 0.12, -0.30],
+    [8.00, -0.62, 0.14, -0.58],
+  ], b);
+
+  // Hand orientation cues for floor contact vs airborne reach
+  let lHandAim = null;
+  if (b >= 1.75 && b <= 2.95) {
+    // Left palm flat on floor pointing slightly forward-left
+    lHandAim = { dir: new THREE.Vector3(0.75, -0.05, 0.65), palmNormal: new THREE.Vector3(0, -1, 0) };
+  } else if (b >= 3.6 && b <= 4.3) {
+    // Hands angled down / outer edge touching floor beside hips
+    lHandAim = { dir: new THREE.Vector3(0.28, -0.92, -0.12), palmNormal: new THREE.Vector3(-1, 0, 0) };
+  } else if (b > 4.3) {
+    // Sliding along floor during M8 snow-angel (palm down/sliding)
+    const lsPos = new THREE.Vector3();
+    leftArm.shoulderMount.getWorldPosition(lsPos);
+    const slideDir = lTarget.clone().sub(lsPos);
+    slideDir.y = -0.06;
+    lHandAim = { dir: slideDir, palmNormal: new THREE.Vector3(0, -1, 0) };
+  } else if (b <= 0.4) {
+    // Prep supine wide V on floor (palm up/relaxed)
+    lHandAim = { dir: new THREE.Vector3(0.68, 0.0, -0.73), palmNormal: new THREE.Vector3(0, 1, 0) };
+  }
+
+  let rHandAim = null;
+  if (b >= 3.6 && b <= 4.3) {
+    rHandAim = { dir: new THREE.Vector3(-0.28, -0.92, -0.12), palmNormal: new THREE.Vector3(1, 0, 0) };
+  } else if (b > 4.3) {
+    const rsPos = new THREE.Vector3();
+    rightArm.shoulderMount.getWorldPosition(rsPos);
+    const slideDir = rTarget.clone().sub(rsPos);
+    slideDir.y = -0.06;
+    rHandAim = { dir: slideDir, palmNormal: new THREE.Vector3(0, -1, 0) };
+  } else if (b <= 0.4) {
+    rHandAim = { dir: new THREE.Vector3(-0.68, 0.0, -0.73), palmNormal: new THREE.Vector3(0, 1, 0) };
+  }
+
+  solveTwoBoneArmIK(leftArm, lTarget, lPole, lHandAim);
+  solveTwoBoneArmIK(rightArm, rTarget, rPole, rHandAim);
+}
+
+// ============================================================================
+// 6. SCORE PLAYHEAD & HUD CONTROLLER (EXACT Y-COORDINATES IN score.jpg 1077x2000)
+// ============================================================================
+const SCORE_H_PX = 2000;
+const SCORE_FRAME_H = 648;
+const BEAT_Y_PX = [
+  1530, // b = 0.0 (Opening double bar line)
+  1346, // b = 1.0 (End of M7 Beat 1)
+  1164, // b = 2.0 (End of M7 Beat 2)
+  978,  // b = 3.0 (End of M7 Beat 3)
+  794,  // b = 4.0 (Single measure bar line)
+  612,  // b = 5.0 (End of M8 Beat 1)
+  432,  // b = 6.0 (End of M8 Beat 2)
+  256,  // b = 7.0 (End of M8 Beat 3)
+  92    // b = 8.0 (Closing double bar line)
+];
+
+function getScoreYPx(t) {
+  if (t < 1.5) {
+    // Prep hold (0.0 -> 1.5s): starts in preparatory pose (1655), glides cleanly to opening double bar (1530)
+    const u = smoothstep(0.35, 1.5, t);
+    return lerp(1655, 1530, u);
+  }
+  const b = t - 1.5;
+  if (b >= 8.0) return 92; // Closing double bar line
+  const idx = Math.min(7, Math.floor(b));
+  const frac = b - idx;
+  return lerp(BEAT_Y_PX[idx], BEAT_Y_PX[idx + 1], frac);
+}
+
+const SVG_BODY_CROSS = `
+  <line x1="3" y1="16" x2="10" y2="16" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="22" y1="16" x2="29" y2="16" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="16" y1="3" x2="16" y2="10" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="16" y1="22" x2="16" y2="29" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="5.5" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+`;
+
+const SVG_STANDARD_CROSS = `
+  <line x1="3" y1="16" x2="29" y2="16" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="16" y1="3" x2="16" y2="29" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="4.8" fill="#f59e0b"/>
+`;
+
+const elPhaseLabel = document.getElementById('phase-label');
+const elBeatDots = Array.from(document.querySelectorAll('.beat-dot'));
+const elAxesBadge = document.getElementById('axes-badge');
+const elAxesGlyph = document.getElementById('axes-glyph');
+const elAxesTitle = document.getElementById('axes-title');
+const elAxesSub = document.getElementById('axes-sub');
+const elCaption = document.getElementById('caption-text');
+const elTime = document.getElementById('time-readout');
+const elPlayBand = document.getElementById('playhead-band');
+const elPlayLine = document.getElementById('playhead-line');
+const elPlayPtr = document.getElementById('playhead-pointer');
+const elPlayPill = document.getElementById('playhead-pill');
+
+function updateHUD(t) {
+  const b = t - 1.5;
+
+  // 1. Score Playhead
+  const yPx = getScoreYPx(t);
+  const yScreen = (yPx / SCORE_H_PX) * SCORE_FRAME_H;
+  elPlayBand.style.top = `${yScreen}px`;
+  elPlayLine.style.top = `${yScreen}px`;
+  elPlayPtr.style.top = `${yScreen}px`;
+  elPlayPill.style.top = `${yScreen}px`;
+
+  // 2. Phase Label, Beat Dots & Playhead Pill
+  let activeBeat = 0;
+  if (t < 1.5) {
+    elPhaseLabel.innerHTML = `PREPARATORY POSE`;
+    elPlayPill.textContent = 'PREP';
+    activeBeat = 0;
+  } else if (b < 4.0) {
+    activeBeat = Math.min(4, Math.floor(b) + 1);
+    elPhaseLabel.innerHTML = `M(7) · <span class="accent">BEAT ${activeBeat}</span>`;
+    elPlayPill.textContent = `M7·${activeBeat}`;
+  } else if (b < 8.0) {
+    activeBeat = Math.min(4, Math.floor(b - 4.0) + 1);
+    elPhaseLabel.innerHTML = `M(8) · <span class="accent">BEAT ${activeBeat}</span>`;
+    elPlayPill.textContent = `M8·${activeBeat}`;
+  } else {
+    elPhaseLabel.innerHTML = `FINAL SUPINE POSE`;
+    elPlayPill.textContent = 'END';
+    activeBeat = 5;
+  }
+
+  for (const dot of elBeatDots) {
+    const n = Number(dot.dataset.beat);
+    dot.classList.remove('active', 'past');
+    if (activeBeat >= 1 && activeBeat <= 4) {
+      if (n === activeBeat) dot.classList.add('active');
+      else if (n < activeBeat) dot.classList.add('past');
+    } else if (activeBeat === 5) {
+      dot.classList.add('past');
+    }
+  }
+
+  // 3. Active Cross-of-Axes Badge
+  const isBodyCross = (b >= 0.0 && b < 1.5) || (b >= 2.7 && b < 4.1);
+  if (isBodyCross) {
+    elAxesBadge.className = 'axes-badge body-cross';
+    elAxesGlyph.innerHTML = SVG_BODY_CROSS;
+    elAxesTitle.textContent = 'Body Cross  (–○–)';
+    elAxesSub.textContent = 'Body-axis (High = toward head)';
+  } else {
+    elAxesBadge.className = 'axes-badge standard-cross';
+    elAxesGlyph.innerHTML = SVG_STANDARD_CROSS;
+    elAxesTitle.textContent = 'Standard Cross  (–●–)';
+    elAxesSub.textContent = 'Gravity-based (High = Up)';
+  }
+
+  // 4. Concise 1-Line Movement Caption
+  let caption = '';
+  if (t < 1.5) {
+    caption = 'Supine on back · legs straight & parallel toward Front · arms in wide overhead V';
+  } else if (b < 1.0) {
+    caption = 'Roll 1/4 turn left (CCW) onto left side · both arms sweep straight overhead (Place High)';
+  } else if (b < 1.5) {
+    caption = 'Arrive lying on left side (facing Left) · arms held straight overhead';
+  } else if (b < 2.0) {
+    caption = 'Bend left knee ~90° · right arm sweeps forward (Forward Middle) · left palm contacts floor';
+  } else if (b < 2.7) {
+    caption = 'Rise onto left hip (torso Forward High) · left palm slides on floor · right arm opens Side Right';
+  } else if (b < 3.65) {
+    caption = 'Pivot 1/4 turn right (CW) onto both sitting bones facing Front · arms lower to Place Low';
+  } else if (b < 4.0) {
+    caption = 'Align sitting upright vertical on both sitting bones · hands beside/behind hips near floor';
+  } else if (b < 5.2) {
+    caption = 'Begin 4-count backward spinal roll-down · both arms glide outward in floor contact';
+  } else if (b < 6.7) {
+    caption = 'Articulate lumbar & mid-spine down to floor · arms sweep wide along floor · legs lengthen';
+  } else if (b < 8.0) {
+    caption = 'Upper back & head settle onto floor · arms finish wide overhead V · legs straight & parallel';
+  } else {
+    caption = 'Complete supine return — settled on back matching the starting preparatory position';
+  }
+  elCaption.textContent = caption;
+  elTime.textContent = `${t.toFixed(2)} s`;
+}
+
+// ============================================================================
+// 7. DETERMINISTIC FRAME ENTRYPOINT
+// ============================================================================
+window.renderFrame = function(t) {
+  const b = clamp(t - 1.5, 0.0, 8.0);
+  poseDancer(b);
+  updateHUD(t);
+  renderer.render(scene, camera);
+  return true;
+};
+
+// Wait for score.jpg to finish decoding, then render t = 0 and signal ready
+const scoreImg = document.getElementById('score-img');
+async function init() {
+  if (!scoreImg.complete) {
+    await new Promise((resolve) => {
+      scoreImg.onload = resolve;
+      scoreImg.onerror = resolve;
+    });
+  }
+  window.renderFrame(0.0);
+  window.__ready = true;
+}
+init();
+</script>
+</body>
+</html>

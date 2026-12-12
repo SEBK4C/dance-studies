@@ -1,0 +1,23 @@
+# A one-beat echo, a counterbalance, then a shared finish
+bpm 80
+2 2 L.arm left middle
+2 2 R.arm right middle
+4 2 L.arm left-forward high
+4 2 R.arm right-back low
+4 2 R.leg right low
+6 2 L.arm forward middle
+6 2 R.arm forward middle
+6 2 R.leg place low
+8 2 R.arm right-forward high
+8 2 L.arm left-back low
+8 2 L.leg left-forward low
+10 2 L.arm left high
+10 2 R.arm right high
+10 2 L.leg left middle
+12 2 L.arm left middle
+12 2 R.arm right middle
+12 2 L.leg place low
+14 1 R.arm right-forward low
+14 1 L.arm left-forward low
+15 2 R.arm place low
+15 2 L.arm place low

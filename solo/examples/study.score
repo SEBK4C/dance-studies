@@ -1,0 +1,25 @@
+# Open, reach, balance, return
+bpm 80
+# count   beats   limb    direction       level
+1         2       L.arm   left            middle
+1         2       R.arm   right           middle
+3         2       R.arm   right-forward   high
+3         2       L.arm   left-back       low
+3         2       L.leg   left            low
+5         2       R.arm   forward         middle
+5         2       L.arm   forward         middle
+5         2       L.leg   place           low
+7         2       L.arm   left-forward    high
+7         2       R.arm   right-back      low
+7         2       R.leg   right-forward   low
+9         2       L.arm   place           high
+9         2       R.arm   place           high
+9         2       R.leg   place           low
+11        2       R.arm   right           middle
+11        2       L.arm   left            middle
+11        2       R.leg   right           middle
+13        2       R.leg   place           low
+13        2       R.arm   right-forward   low
+13        2       L.arm   left-forward    low
+15        2       R.arm   place           low
+15        2       L.arm   place           low

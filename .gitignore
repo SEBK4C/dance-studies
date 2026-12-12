@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.so
+__pycache__/
+.venv/
+proof/
+media/
+*.mp4

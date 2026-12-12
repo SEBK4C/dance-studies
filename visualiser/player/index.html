@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabanVisualiser · Ensemble</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px Arial,sans-serif}
+main{width:100%;height:100dvh;color:#172c3f;font: min(1.35vw,2.35vh) Arial,sans-serif;font-variant-numeric:tabular-nums;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 42%,#fff 0%,#f3f6f7 50%,#dce6eb 100%)}
+canvas{display:block;position:absolute;top:7%;width:100%;height:76%;cursor:grab}
+canvas:active{cursor:grabbing}
+header,section,footer{position:absolute;left:4%;width:92%;display:flex;align-items:center}
+header{top:3.5%;gap:.6em;pointer-events:none}
+svg{height:1.45em;fill:currentColor}
+h1{font-size:1.32em;letter-spacing:-.04em;font-weight:600;margin:0}
+#tempo{color:#4b6170;margin-right:auto}
+#counter{font-size:1.2em;letter-spacing:-.03em}
+#total{color:#526977}
+section{bottom:11%;justify-content:space-evenly;flex-wrap:wrap;gap:.45em;max-height:9%;overflow:auto}
+.track{display:flex;justify-content:center;align-items:center;gap:.7em;font-size:.92em}
+.track:has(~.track),.track+.track{width:49%}
+.track span{color:#364e60}
+.track button{font-weight:bold;display:flex;align-items:center;gap:.45em}
+.track button:before{content:"";width:.66em;height:.66em;border-radius:50%;background:#31599b}
+.track[data-model=kai] button:before{background:#147688}
+.track button[aria-pressed=false]{text-decoration:line-through;color:#5a6670}
+.track:has([aria-pressed=false]) span{opacity:.5}
+footer{bottom:3%;gap:1em}
+#rail{position:relative;flex:1;background:#afc6cf;height:.23em}
+#fill{background:#155679;height:100%;transform-origin:left}
+input{position:absolute;cursor:pointer;opacity:0;inset:-1em 0;width:100%;height:2.2em;margin:0}
+#rail:focus-within{outline:2px solid #185595;outline-offset:6px}
+button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;padding:.35em}
+button:hover{color:#1167b3}
+#play{background:#173853;color:white;width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center}
+#play:hover{background:#1167b3}
+#reset{border-bottom:1px solid;padding:.16em 0;margin-left:1em;pointer-events:auto}
+#play svg{height:1.05em}
+#status{position:absolute;inset:44% 0 auto;text-align:center}
+.movie{width:1920px;height:1080px;font-size:28px}
+.movie #reset,.movie #play,.movie input{display:none}
+.movie .track{font-size:1em}
+.movie .track span{text-wrap:balance;text-align:center}
+.movie section:has(.track:nth-child(3)) .track{width:auto}
+.movie section:has(.track:nth-child(3)) .track span{display:none}
+.movie footer{bottom:4%}
+@media (max-aspect-ratio: 6/5){
+  main:not(.movie){font-size:min(3.35vw,2.4vh)}
+  header{flex-wrap:wrap}
+  #tempo{order:4;flex-basis:100%}
+  h1{margin-right:auto}
+  #reset{margin-left:0}
+  canvas{top:14%;height:57%}
+  section{bottom:13%;max-height:16%;align-items:start;flex-direction:column;flex-wrap:nowrap}
+  section .track,section .track+.track,section .track:has(~.track){font-size:1em;gap:.4em;flex-wrap:wrap;width:100%;justify-content:start}
+  .track button{padding:0}
+  footer{bottom:4%}
+}
+</style>
+<main id="stage" CLASS_AND_TIMING>
+<canvas aria-label="3D dance stage" title="Drag to orbit · Scroll to zoom"></canvas>
+<header><svg viewBox="0 0 37 40" aria-hidden="true"><path d="M0 11 9 2v31H0zm14-9h9v18l-9 9zm14 6h9v21l-9 9z"/></svg>
+<h1 id="title">LabanVisualiser</h1>
+<span id="tempo"></span>
+<div id="counter">Count <b id="beat"></b><span id="total"></span></div>
+<button id="reset">Reset view</button></header>
+<div id="status">Loading dancers…</div>
+<section id="cues" aria-label="Performers and movement cues"></section>
+<footer>
+<button id="play" aria-label="Play"><svg viewBox="0 0 16 16"><path id="icon" d="M3 0L16 8 3 16Z"/></svg></button>
+<span id="clock"></span>
+<div id="rail"><div id="fill"></div><input type="range" min="0" step="any" aria-label="Seek in seconds"></div>
+<span id="duration"></span>
+</footer>
+</main>
+<script>PLAYER_JS</script>
+</html>

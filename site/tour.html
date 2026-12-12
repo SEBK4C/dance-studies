@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Titan Walzer · Reading a cue</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:DM;src:url(assets/dm-sans.woff2)}
+@font-face{font-family:Study;src:url(assets/source-serif-4.woff2)}
+body{margin:0;color:#faf9f5;background:#152c32;font:32px/1.5 DM,sans-serif}
+#main,section{width:1920px;height:1080px;position:absolute;inset:0;overflow:hidden}
+aside{position:absolute;top:270px;left:92px;width:460px}
+h1{font:500 56px/1.12 Study,serif;letter-spacing:-2px;margin:26px 0}
+b{font-size:28px;color:#8ad9c6}
+img{position:absolute;top:100px;right:80px;width:1230px;height:880px;object-fit:contain}
+img.phone{width:530px;right:350px}
+</style></head>
+<body><main id="main" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="14">
+<section class="clip" data-start="0" data-duration="3.5" data-track-index="1" id="a"><aside><b>Titan Walzer</b><h1>Two open ends</h1>Find A1 and E1 where the two coils nearly meet.</aside><img src="assets/home1440.png" alt="Opening"></section>
+<section class="clip" data-start="3.5" data-duration="3.5" data-track-index="1" id="b"><aside><b>Sheet 7</b><h1>Listen at 7x</h1>Switch to silent rehearsal at the same bar. Watch E3 yield.</aside><img src="assets/study1440.png" alt="Film controls"></section>
+<section class="clip" data-start="7" data-duration="3.5" data-track-index="1" id="c"><aside><b>Examine the cue</b><h1>Who changes file?</h1>Open the evidence and inspect the faint number range.</aside><img src="assets/cue1440.png" alt="Cue 7x"></section>
+<section class="clip" data-start="10.5" data-duration="3.5" data-track-index="1" id="d"><aside><b>Full photograph</b><h1>Locate the sign</h1>Tap the excerpt to see the mark in context. Try the count again.</aside><img class="phone" src="assets/detail390.png" alt="Highlighted score"></section>
+</main><script>
+const tl=gsap.timeline({paused:true})
+;['a','b','c','d'].forEach((id,i)=>{
+const t=i*3.5
+tl.fromTo('#'+id+' img',{scale:.98,x:18},{scale:1.04,x:0,duration:3.47,ease:'sine.out'},t)
+.from('#'+id+' aside',{y:15,opacity:0,duration:.32},t)
+})
+window.__timelines={main:tl}
+</script></body></html>

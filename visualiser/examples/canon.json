@@ -1,0 +1,8 @@
+{
+  "title": "Canon",
+  "cast": [
+    { "name": "First", "model": "mei", "score": "study.score", "facing": 12 },
+    { "name": "Second", "model": "kai", "score": "answer.score", "delay": 1 },
+    { "name": "Third", "model": "mei", "score": "study.score", "delay": 2, "facing": -12 }
+  ]
+}
